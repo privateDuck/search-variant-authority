@@ -1,0 +1,9 @@
+[package]
+name = "company-variant-authority"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11.1"
+serde = { version = "1.0.230", features = ["derive"] }
+regex = "1.13.2"
