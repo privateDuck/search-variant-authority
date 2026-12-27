@@ -1,6 +1,16 @@
+use crate::types::Channel;
+use crate::types::Channel::{Acr, Alias, Brand, Name};
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
-use regex::Regex;
+
+
+/*macro_rules! ternary {
+    ($cond:expr, $if_true:expr, $if_false:expr) => {
+        if $cond { $if_true } else { $if_false }
+    };
+}
+
+pub(crate) use ternary;*/
 
 pub const MAX_QUERY_LEN: usize = 100;
 
@@ -41,6 +51,11 @@ pub static ACRONYM_LIKELIHOOD_BASE: LazyLock<HashMap<usize, f64>> = LazyLock::ne
 });
 pub const ACRONYM_CAPS_BONUS: f64 = 0.2;
 
+pub const MIN_PREFIX_LEN: usize = 3;
+pub const PREFIX_PENALTY_BASE: f64 = 0.03;
+pub const PREFIX_PENALTY_PER_CHAR: f64 = 0.01;
+pub const PREFIX_PENALTY_MAX: f64 = 0.15;
+
 pub static LEGAL_FORMS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| {
     HashSet::from(["pvt",
         "private",
@@ -59,6 +74,15 @@ pub static LEGAL_FORMS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| {
         "guarantee"])
 });
 
-pub static IS_DIGIT_RE: LazyLock<Regex> = LazyLock::new(|| {
+pub const CHANNEL_PRIORITY_FOR_DEDUPE: [Channel; 4] = [Name, Acr, Alias, Brand];
+pub const CHANNEL_PRIORITY_ACRO_QUERY: [Channel; 4] = [Acr, Name, Alias, Brand];
+pub const CHANNEL_PRIORITY_DEFAULT: [Channel; 4] = [Name, Alias, Brand, Acr];
+pub const MIN_PREFIX_LEN_TYPEAHEAD: usize = 2;
+pub const MIN_COMPACT_LEN_TYPEAHEAD: usize = 2;
+
+/// Typeahead only: query is a prefix of an acronym ("hn" -> "hnb"). Below exact 1.0.
+pub const ACRONYM_PREFIX_SCORE: f64 = 0.85;
+
+/*pub static IS_DIGIT_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\d").unwrap()
-});
+});*/
